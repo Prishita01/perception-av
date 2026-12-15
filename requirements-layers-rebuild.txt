@@ -1,0 +1,12 @@
+# Only needed to rebuild the snapshot and to run the fair evaluation.
+# Versions of the model packages match the ones used for the original run.
+-r requirements-layers.txt
+ultralytics==8.4.66
+torch==2.12.0
+torchvision==0.27.0
+sam2==1.1.0
+huggingface_hub==1.20.1
+pycocotools==2.0.11
+nuscenes-devkit==1.2.0
+boto3
+python-dotenv
