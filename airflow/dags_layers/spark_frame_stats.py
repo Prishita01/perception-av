@@ -1,7 +1,8 @@
 """Runs the local PySpark batch job. Manual trigger only.
 
-Needs Java and PySpark, so it runs in the airflow-spark service from
-docker-compose.layers.yml, not in the main Airflow image.
+Needs Java and PySpark, which the main Airflow image does not have. It lives in
+dags_layers/ so the main stack never loads it; the airflow-spark service in
+docker-compose.layers.yml mounts it instead.
 """
 from datetime import datetime
 
