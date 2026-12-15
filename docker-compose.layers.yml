@@ -1,5 +1,6 @@
 # Local services for the analytics layer. Independent of airflow/docker-compose.yaml.
 #   docker compose -f docker-compose.layers.yml up -d warehouse-db
+#   docker compose -f docker-compose.layers.yml up -d airflow-spark   (UI on http://localhost:8081)
 name: perception-layers
 
 services:
@@ -18,6 +19,23 @@ services:
       test: ["CMD", "pg_isready", "-U", "perception"]
       interval: 5s
       retries: 10
+
+  # Single-container Airflow for the spark_frame_stats DAG. Local use only.
+  airflow-spark:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile.layers
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./airflow/dags/spark_frame_stats.py:/opt/airflow/dags/spark_frame_stats.py:ro
+      - ./spark_jobs:/opt/airflow/spark_jobs:ro
+      - ./snapshot:/opt/airflow/snapshot:ro
+      - ./data/spark_output:/opt/airflow/data/spark_output
 
 volumes:
   warehouse-db-data:

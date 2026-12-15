@@ -1,0 +1,10 @@
+# Airflow with Java and PySpark, only for the spark_frame_stats DAG.
+FROM apache/airflow:2.9.0
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless procps \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+RUN pip install --no-cache-dir pyspark==4.3.0
