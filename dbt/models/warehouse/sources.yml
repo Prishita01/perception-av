@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: perception
+    description: Tables written by the ingestion and inference steps (scripts/schema.sql).
+    schema: public
+    tables:
+      - name: frames
+        description: One row per front camera keyframe.
+      - name: detections
+        description: One row per YOLO detection.
+      - name: masks
+        description: One row per SAM2 mask. Only detections with confidence above 0.3 are segmented.

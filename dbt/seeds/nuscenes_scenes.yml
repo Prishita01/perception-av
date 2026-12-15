@@ -1,0 +1,12 @@
+version: 2
+
+seeds:
+  - name: nuscenes_scenes
+    description: Scene names, descriptions and recording locations from the nuScenes v1.0-mini metadata. See DATA_NOTICE.md.
+    config:
+      column_types:
+        scene_token: varchar(255)
+        date_captured: date
+    columns:
+      - name: scene_token
+        data_tests: [unique, not_null]

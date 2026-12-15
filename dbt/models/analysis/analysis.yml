@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: rolling_class_confidence
+    description: Mean confidence per class and frame, with a rolling mean over the last 7 frames of the same scene. Frames where the class was not detected are not averaged.
+    columns:
+      - name: frame_class_key
+        data_tests: [unique, not_null]
+      - name: rolling_7_frame_confidence
+        data_tests: [not_null]
+      - name: frames_in_window
+        description: How many of the last 7 frames contain the class. Below 7 at the start of a scene or when the class was missing from some frames.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+
+  - name: detection_confidence_rank
+    description: Dense rank of each detection by confidence within its frame.
+    columns:
+      - name: detection_id
+        data_tests: [unique, not_null]
+      - name: confidence_rank
+        data_tests: [not_null]
+
+  - name: frame_count_change
+    description: Detection count per frame and the change from the previous frame in the same scene.
+    columns:
+      - name: frame_id
+        data_tests: [unique, not_null]
+      - name: detection_count_change
+        description: Null for the first frame of each scene.

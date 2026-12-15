@@ -1,0 +1,15 @@
+# Local profile for the analytics layer. Used with:
+#   cd dbt && dbt build --profiles-dir profiles_layers
+# It reads LAYERS_DB_* so it never picks up the RDS settings in ~/.dbt or .env.
+perception_dbt:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('LAYERS_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('LAYERS_DB_PORT', '5433') | int }}"
+      dbname: "{{ env_var('LAYERS_DB_NAME', 'perception') }}"
+      user: "{{ env_var('LAYERS_DB_USER', 'perception') }}"
+      password: "{{ env_var('LAYERS_DB_PASSWORD', 'perception') }}"
+      schema: analytics
+      threads: 4

@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: fact_detections
+    description: One row per detection, with keys to the frame, class, scene and model version.
+    columns:
+      - name: detection_id
+        data_tests: [unique, not_null]
+      - name: frame_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_frame')
+                field: frame_id
+      - name: scene_token
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_scene')
+                field: scene_token
+      - name: class_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_class')
+                field: class_id
+      - name: model_version_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_model_version')
+                field: model_version_key
+      - name: confidence
+        description: YOLO confidence. The range is checked by the assert_confidence_in_range test.
+        data_tests: [not_null]
+      - name: mask_area
+        description: SAM2 mask area in pixels. Null when the detection was not segmented (confidence 0.3 or below).
+
+  - name: dim_frame
+    description: One row per camera frame, including frames with no detections.
+    columns:
+      - name: frame_id
+        data_tests: [unique, not_null]
+      - name: scene_token
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_scene')
+                field: scene_token
+      - name: frame_number
+        description: Position of the frame within its scene, starting at 1.
+        data_tests: [not_null]
+
+  - name: dim_scene
+    description: One row per nuScenes scene.
+    columns:
+      - name: scene_token
+        data_tests: [unique, not_null]
+      - name: scene_name
+        data_tests: [unique, not_null]
+
+  - name: dim_class
+    description: One row per object class the model has predicted.
+    columns:
+      - name: class_id
+        description: COCO class id, as output by the pretrained model.
+        data_tests: [unique, not_null]
+      - name: class_name
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - backpack
+                  - bicycle
+                  - bus
+                  - car
+                  - fire hydrant
+                  - motorcycle
+                  - person
+                  - stop sign
+                  - suitcase
+                  - traffic light
+                  - truck
+                  - umbrella
+
+  - name: dim_model_version
+    description: One row per model version that has written detections.
+    columns:
+      - name: model_version_key
+        data_tests: [unique, not_null]
