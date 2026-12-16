@@ -13,7 +13,7 @@ the same licence and are for **non-commercial use only**.
 
 | Files | Content |
 |-------|---------|
-| `snapshot/*.csv` | Frame IDs, scene IDs and timestamps from nuScenes, plus model outputs I computed on the images |
+| `snapshot/*.csv` | Frame IDs, timestamps and scene details from nuScenes, plus model outputs I computed on the images |
 | `dbt/seeds/nuscenes_scenes.csv` | Scene names, descriptions and recording locations from the nuScenes metadata |
 | `data/exports/`, `bi/*.csv`, charts in `docs/layers/` | Aggregates and extracts of the files above |
 
