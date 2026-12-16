@@ -1,0 +1,64 @@
+name: Analytics layer
+
+on:
+  push:
+    branches: [main, "layer/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: perception
+          POSTGRES_PASSWORD: perception # throwaway database, same values as docker-compose.layers.yml
+          POSTGRES_DB: perception
+        ports:
+          - "5433:5432"
+        options: >-
+          --health-cmd "pg_isready -U perception"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-layers.txt
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install requirements
+        run: python -m pip install -r requirements-layers.txt
+
+      - name: Load the snapshot
+        run: python scripts/layers/load_snapshot.py
+
+      - name: Build and test the dbt models
+        working-directory: dbt
+        run: dbt build --profiles-dir profiles_layers
+
+      # tests/test_pipeline.py is not run here: it needs the original cloud database.
+      - name: Cross-check the models with pandas and Spark
+        run: python -m pytest tests/layers -v
+
+      - name: Execute the EDA notebook
+        run: >-
+          python -m jupyter nbconvert --to notebook --execute
+          --output-dir "$RUNNER_TEMP" --output eda_check.ipynb
+          notebooks/eda_detections.ipynb
